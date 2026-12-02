@@ -153,7 +153,15 @@
       "fear": "Fear",
       "selfControl": "Self-Control",
       "initiative": "Initiative",
-      "shock": "Shock"
+      "shock": "Shock",
+      "meleeAttack": "Melee Attack",
+      "rangedAttack": "Ranged Attack"
+    },
+    "RollEntry": {
+      "roll": "Roll",
+      "addToPool": "Add to pool",
+      "addBonus": "Add bonus formula",
+      "delete": "Delete"
     },
     "Roll": {
       "handOfFate": "Hand of Fate",
@@ -248,6 +256,8 @@
       "weapons": "Weapons",
       "addWeapon": "Add weapon…",
       "rollHitHint": "Click to roll a Hit: d20 + Power",
+      "aim": "Aim",
+      "aimHint": "+{die} if you Aim",
       "power": "Power",
       "muscle": "Muscle-powered",
       "muscleHint": "Might's value (the number after the d) adds to Power",

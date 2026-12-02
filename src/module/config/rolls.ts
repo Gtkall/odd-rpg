@@ -92,14 +92,24 @@ export const STAMINA_ROLL = COMMON_ROLLS.find((r) => r.key === "stamina")!;
 export const INITIATIVE_ROLL = COMMON_ROLLS.find((r) => r.key === "initiative")!;
 export const DODGE_ROLL = COMMON_ROLLS.find((r) => r.key === "dodge")!;
 
-/** ODDEasy's predefined rolls (character sheet, p. 34). */
+/** ODDEasy's predefined rolls (the v3 character sheet). */
 export const EASY_COMMON_ROLLS: readonly CommonRollDef[] = Object.freeze([
   {
     key: "awareness",
     label: "ODD.Rolls.awareness",
     sources: [
+      { type: "attribute", key: "finesse" },
       { type: "attribute", key: "wits" },
       { type: "skill", key: "mental" },
+    ],
+  },
+  {
+    key: "dodge",
+    label: "ODD.Rolls.dodge",
+    sources: [
+      { type: "attribute", key: "finesse" },
+      { type: "skill", key: "combat" },
+      { type: "skill", key: "physical" },
     ],
   },
   {
@@ -112,7 +122,31 @@ export const EASY_COMMON_ROLLS: readonly CommonRollDef[] = Object.freeze([
       { type: "skill", key: "physical" },
     ],
   },
+  {
+    key: "meleeAttack",
+    label: "ODD.Rolls.meleeAttack",
+    dedicated: true,
+    sources: [
+      { type: "attribute", key: "might" },
+      { type: "attribute", key: "finesse" },
+      { type: "skill", key: "combat" },
+    ],
+  },
+  {
+    key: "rangedAttack",
+    label: "ODD.Rolls.rangedAttack",
+    dedicated: true,
+    sources: [
+      { type: "attribute", key: "finesse" },
+      { type: "skill", key: "combat" },
+    ],
+  },
 ]);
 
 /** ODDEasy's Shock roll, shown in the strain panel. */
 export const EASY_SHOCK_ROLL = EASY_COMMON_ROLLS.find((r) => r.key === "shock")!;
+/** ODDEasy's attack rolls (Fight and Shoot), shown in the weapons panel. */
+export const EASY_MELEE_ATTACK_ROLL = EASY_COMMON_ROLLS.find((r) => r.key === "meleeAttack")!;
+export const EASY_RANGED_ATTACK_ROLL = EASY_COMMON_ROLLS.find((r) => r.key === "rangedAttack")!;
+/** The Bonus die a Ranged Attack gains when the shooter Aims instead of moving. */
+export const EASY_AIM_DIE = "d8";

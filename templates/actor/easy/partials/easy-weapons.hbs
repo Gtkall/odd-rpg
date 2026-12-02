@@ -1,4 +1,4 @@
-{{!-- ODDEasy weapons: click one to roll a Hit (d20 + Power) --}}
+{{!-- ODDEasy weapons: the Melee and Ranged Attack rolls, then click a weapon to roll a Hit (d20 + Power) --}}
 <div class="easy-panel easy-weapons-panel">
   <div class="tf-section-header">
     <h3 class="panel-header">{{localize "ODD.Easy.weapons"}}</h3>
@@ -6,6 +6,17 @@
     <input type="text" class="inventory-add-input" data-item-type="easyWeapon"
       placeholder="{{localize "ODD.Easy.addWeapon"}}" />
     {{/if}}
+  </div>
+  {{!-- The attack rolls (Fight and Shoot); a weapon's Power only adds to the Hit --}}
+  <div class="easy-attack-rolls">
+    <div class="easy-attack-roll">
+      {{> "systems/odd-rpg/templates/actor/partials/roll-entry.hbs" meleeAttackRoll inline=true}}
+    </div>
+    <div class="easy-attack-roll">
+      {{> "systems/odd-rpg/templates/actor/partials/roll-entry.hbs" rangedAttackRoll inline=true}}
+      <span class="easy-aim-hint rollable" data-pool-die="{{aimDie}}" data-pool-label="{{localize "ODD.Easy.aim"}}"
+            title="{{localize "ODD.Easy.addBonusHint"}}">{{localize "ODD.Easy.aimHint" die=aimDie}}</span>
+    </div>
   </div>
   {{#each weapons}}
   <div class="item easy-trait-row" data-item-id="{{id}}">

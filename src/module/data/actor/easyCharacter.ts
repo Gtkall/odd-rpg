@@ -1,7 +1,7 @@
 /**
  * ODDEasy Character — the rules-lite character type.
  *
- * Schema mirrors the ODDEasy character sheet (p. 34):
+ * Schema mirrors the ODDEasy v3 character sheet:
  * - Base info (from OddCharacterDataBase): player name, XP, biography, saved rolls
  * - Attributes: Might, Finesse, Wits, Spirit
  * - Skills: Combat, Knowledge, Mental, Physical, Social (untrained = no die)
