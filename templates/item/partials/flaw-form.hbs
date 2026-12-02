@@ -37,10 +37,14 @@
       </select>
     </div>
 
-    {{!-- XP (read-only derived) --}}
+    {{!-- XP: derived from severity, or entered by the player with automation off --}}
     <div class="flaw-row">
       <div class="flaw-row-label">{{localize "ODD.Flaw.xpValue"}}</div>
+      {{#if derivesXp}}
       <span class="flaw-xp-value">{{system.xpValue}} XP</span>
+      {{else}}
+      <input type="number" class="item-xp-input" name="system.xp" value="{{system.xp}}" min="0" step="1" />
+      {{/if}}
     </div>
 
   </fieldset>

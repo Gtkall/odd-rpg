@@ -1,4 +1,5 @@
 import { EASY_TWO_HANDED_POWER } from "../../config/weapon.js";
+import { automation } from "../../utils/automation.js";
 import { dieFaces } from "../../utils/dice-pool.js";
 import { EasyCharacterDataModel } from "../actor/easyCharacter.js";
 import { OddItemDataBase, defineItemBaseSchema } from "../abstract/item-base.js";
@@ -28,12 +29,13 @@ export class EasyWeaponDataModel extends OddItemDataBase<EasyWeaponSchema> {
   /**
    * What a Hit's Power is made of, each part shown so the table can check it.
    * A muscle-powered weapon adds its wielder's Might value (the number after
-   * the "d"), and more when used two-handed.
+   * the "d"), and more when used two-handed. With automation off, the player
+   * adds those as the Hit's modifier instead.
    */
   get hitPowerParts(): { label: string; value: number }[] {
     const parts = [{ label: "ODD.Easy.power", value: this.power }];
     const wielder = this.parent.actor?.system;
-    if (!this.muscle || !(wielder instanceof EasyCharacterDataModel)) return parts;
+    if (!this.muscle || !automation().addsWielderPower || !(wielder instanceof EasyCharacterDataModel)) return parts;
     parts.push({ label: "ODD.Attributes.might", value: dieFaces(wielder.attributes.might) });
     if (this.twoHanded) parts.push({ label: "ODD.Easy.twoHanded", value: EASY_TWO_HANDED_POWER });
     return parts;

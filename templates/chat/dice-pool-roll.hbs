@@ -8,7 +8,7 @@
         {{#if this.penalty}}<span class="roll-operator">−</span>
         {{else unless @first}}<span class="roll-operator">+</span>{{/if}}
       {{/unless}}
-      <div class="roll-die-entry{{#if this.discarded}} discarded{{/if}}{{#if this.hitch}} hitch{{/if}}{{#if this.fate}} fate{{/if}}{{#if this.pushedFrom}} pushed{{/if}}" data-index="{{@index}}">
+      <div class="roll-die-entry{{#if this.discarded}} discarded{{/if}}{{#if this.hitch}} hitch{{/if}}{{#if this.fate}} fate{{/if}}{{#if this.pushedFrom}} pushed{{/if}}{{#if this.overCap}} over-cap{{/if}}" data-index="{{@index}}"{{#if this.overCap}} data-tooltip="{{localize "ODD.Roll.overCapHint"}}"{{/if}}>
         <div class="die-chip">{{this.result}}</div>
         <div class="die-meta">
           <span class="die-type">{{this.die}}</span>
@@ -25,10 +25,19 @@
   {{else if hitches}}
     <div class="roll-hitches">{{#if (eq hitches 1)}}{{localize "ODD.Roll.hitch"}}{{else}}{{localize "ODD.Roll.hitches" count=hitches}}{{/if}}</div>
   {{/if}}
+  {{#if overCap}}
+    <div class="roll-over-cap">{{localize "ODD.Roll.overCap" count=overCap}}</div>
+  {{/if}}
   {{#if push}}
     <div class="roll-push">
-      {{#if push.exhaustion}}{{localize "ODD.Roll.pushedExhaustion" die=push.die from=push.from to=push.to}}
+      {{#if push.strainManual}}
+        {{#if push.exhaustion}}{{localize "ODD.Roll.pushedExhaustionManual" die=push.die from=push.from to=push.to}}
+        {{else}}{{localize "ODD.Roll.pushedFatigueManual" die=push.die from=push.from to=push.to}}{{/if}}
+      {{else if push.exhaustion}}{{localize "ODD.Roll.pushedExhaustion" die=push.die from=push.from to=push.to}}
       {{else}}{{localize "ODD.Roll.pushedFatigue" die=push.die from=push.from to=push.to}}{{/if}}
     </div>
+  {{/if}}
+  {{#if handOfFate}}
+    <button type="button" class="roll-hand-of-fate">{{localize "ODD.Roll.rollHandOfFate"}}</button>
   {{/if}}
 </div>
