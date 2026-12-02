@@ -1,12 +1,12 @@
 /**
  * ODDEasy character sheet: one page, following the ODDEasy character sheet
- * (p. 34). Everything it rolls goes through the engine in OddActorSheetBase.
+ * (v3). Everything it rolls goes through the engine in OddActorSheetBase.
  */
 
 import { ATTRIBUTE_DICE_TYPES, EASY_ATTRIBUTES, EASY_ATTRIBUTE_LAYOUT } from "../config/attributes.js";
 import { EASY_SKILLS } from "../config/skills.js";
 import { DICE_TYPES } from "../config/dice.js";
-import { EASY_SHOCK_ROLL } from "../config/rolls.js";
+import { EASY_AIM_DIE, EASY_MELEE_ATTACK_ROLL, EASY_RANGED_ATTACK_ROLL, EASY_SHOCK_ROLL } from "../config/rolls.js";
 import { EASY_STRAIN_VALUES, STRAIN_FATIGUE_PENALTIES } from "../config/strain.js";
 import {
   EASY_DAMAGE_LADDER, EASY_HIT_DIE, INJURY_SEVERITIES, INJURY_WOUNDED_PENALTY, type InjurySeverity,
@@ -93,6 +93,9 @@ export class OddEasyActorSheet extends OddActorSheetBase {
       diceTypes: DICE_TYPES,
       skills: Object.entries(EASY_SKILLS).map(([key, label]) => ({ key, label, die: system.skills[key] ?? "" })),
       shockRoll: context.dedicatedRolls[EASY_SHOCK_ROLL.key],
+      meleeAttackRoll: context.dedicatedRolls[EASY_MELEE_ATTACK_ROLL.key],
+      rangedAttackRoll: context.dedicatedRolls[EASY_RANGED_ATTACK_ROLL.key],
+      aimDie: EASY_AIM_DIE,
       strainValues: EASY_STRAIN_VALUES,
       strainSlots: system.strainSlotValues.map((value, index) => ({
         index: index - bulkSlots,
