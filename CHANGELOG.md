@@ -1,3 +1,10 @@
+## [0.14.0](https://github.com/Gtkall/odd-rpg/compare/v0.13.0...v0.14.0) (2026-12-02)
+
+### Features
+
+* add an Automation setting with Full and None modes ([951db23](https://github.com/Gtkall/odd-rpg/commit/951db23cae76572e3712bb305be1fa307a630905))
+* update the ODDEasy sheet to the v3 character sheet ([72d5ffd](https://github.com/Gtkall/odd-rpg/commit/72d5ffd626dbd0118d48894d746805facfee65ee))
+
 ## [0.13.0](https://github.com/Gtkall/odd-rpg/compare/v0.12.0...v0.13.0) (2026-09-30)
 
 ### Features
