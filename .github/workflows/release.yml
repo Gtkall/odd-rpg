@@ -71,9 +71,13 @@ jobs:
 
   # The release commit lands on main only. Fast-forward develop to it so the
   # next feature branch starts from the released version.
+  # Releases run one at a time, so their syncs can't race each other.
   sync-develop:
     needs: release
     runs-on: ubuntu-latest
+    concurrency:
+      group: sync-develop
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -81,5 +85,12 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.RELEASE_TOKEN }}
 
+      # If develop moved on during the release, a fast-forward is impossible:
+      # leave develop alone and say so, rather than failing a finished release.
       - name: Fast-forward develop to main
-        run: git push origin HEAD:develop
+        run: |
+          if git merge-base --is-ancestor origin/develop HEAD; then
+            git push origin HEAD:develop
+          else
+            echo "::notice::develop has commits main lacks; merge main into develop by hand."
+          fi
