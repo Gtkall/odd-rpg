@@ -7,11 +7,12 @@ import { ATTRIBUTE_DICE_TYPES, EASY_ATTRIBUTES, EASY_ATTRIBUTE_LAYOUT } from "..
 import { EASY_SKILLS } from "../config/skills.js";
 import { DICE_TYPES } from "../config/dice.js";
 import { EASY_AIM_DIE, EASY_MELEE_ATTACK_ROLL, EASY_RANGED_ATTACK_ROLL, EASY_SHOCK_ROLL } from "../config/rolls.js";
-import { EASY_STRAIN_VALUES, STRAIN_FATIGUE_PENALTIES } from "../config/strain.js";
+import { EASY_MANUAL_STRAIN_VALUES, EASY_STRAIN_VALUES, STRAIN_FATIGUE_PENALTIES } from "../config/strain.js";
 import {
   EASY_DAMAGE_LADDER, EASY_HIT_DIE, INJURY_SEVERITIES, INJURY_WOUNDED_PENALTY, type InjurySeverity,
 } from "../config/wounds.js";
 import { EasyCharacterDataModel } from "../data/actor/easyCharacter.js";
+import { automation } from "../utils/automation.js";
 import { isItemType } from "../utils/item-type.js";
 import { updateByPath } from "../utils/update.js";
 import { OddActorSheetBase } from "./actor-base.js";
@@ -79,11 +80,14 @@ export class OddEasyActorSheet extends OddActorSheetBase {
       name: item.name,
       hitPower: item.system.hitPower,
       traits: item.system.traits,
+      modifierKey: this._hitModifierKey(item.id),
+      modifier: system.rollModifiers[this._hitModifierKey(item.id)] ?? "",
     }));
 
     // Worn armor's Bulk fills the leftmost slots; each stored slot shifts right by that many
-    const { bulkSlots } = system;
-    const storedCount = system.strain.slots.length;
+    const { bulkSlots, storedSlotValues } = system;
+    const storedCount = storedSlotValues.length;
+    const { addsWielderPower, armorBulkFillsStrain, showsStrainPenalty } = automation();
 
     return {
       ...context,
@@ -96,7 +100,7 @@ export class OddEasyActorSheet extends OddActorSheetBase {
       meleeAttackRoll: context.dedicatedRolls[EASY_MELEE_ATTACK_ROLL.key],
       rangedAttackRoll: context.dedicatedRolls[EASY_RANGED_ATTACK_ROLL.key],
       aimDie: EASY_AIM_DIE,
-      strainValues: EASY_STRAIN_VALUES,
+      strainValues: armorBulkFillsStrain ? EASY_STRAIN_VALUES : EASY_MANUAL_STRAIN_VALUES,
       strainSlots: system.strainSlotValues.map((value, index) => ({
         index: index - bulkSlots,
         value,
@@ -105,10 +109,10 @@ export class OddEasyActorSheet extends OddActorSheetBase {
         fatiguePenalty: STRAIN_FATIGUE_PENALTIES[index] ?? null,
       })),
       // Stored slots pushed past the end by Bulk, kept in the form so a save doesn't drop them
-      hiddenStrainSlots: system.strain.slots.slice(storedCount - bulkSlots)
+      hiddenStrainSlots: storedSlotValues.slice(storedCount - bulkSlots)
         .map((value, i) => ({ index: storedCount - bulkSlots + i, value })),
-      strainPenalty: system.strainPenalty,
-      isStrainFull: system.isStrainFull,
+      strainPenalty: showsStrainPenalty ? system.strainPenalty : null,
+      isStrainFull: showsStrainPenalty && system.isStrainFull,
       traitGroups: [
         {
           title: "ODD.Easy.talents",
@@ -130,6 +134,8 @@ export class OddEasyActorSheet extends OddActorSheetBase {
       injuries,
       armor,
       weapons,
+      /** With automation off, the player adds Might and the two-handed bonus to each Hit by hand. */
+      hitModifiers: !addsWielderPower,
       woundPenalty: INJURY_WOUNDED_PENALTY,
       enrichedBiography: await enrich(system.biography),
     };
@@ -152,17 +158,31 @@ export class OddEasyActorSheet extends OddActorSheetBase {
     });
   }
 
+  /** The rollModifiers key of a weapon's Hit modifier. */
+  private _hitModifierKey(itemId: string): string {
+    return `easy-hit-${itemId}`;
+  }
+
   /**
-   * Rolls a Hit with a weapon: an exploding d20 plus the weapon's Power. The
-   * chat card shows the Damage against the Damage Ladder; the target still
-   * subtracts their armor's Protection and applies the result themselves.
+   * Rolls a Hit with a weapon: an exploding d20 plus the weapon's Power and
+   * any modifier on its row. The chat card shows the Damage against the Damage
+   * Ladder; the target still subtracts their armor's Protection and applies
+   * the result themselves.
    */
   private async _rollHit(itemId: string): Promise<void> {
     const item = this.document.items.get(itemId);
     if (!item || !isItemType(item, "easyWeapon")) return;
     const { hitPower, hitPowerParts } = item.system;
     const roll = await new Roll(`${EASY_HIT_DIE} + ${hitPower}`).evaluate();
-    const damage = roll.total;
+    // The row shows a modifier only with automation off; a leftover one must not add Might twice.
+    const modifier = automation().addsWielderPower
+      ? ""
+      : (this.easySystem.rollModifiers[this._hitModifierKey(itemId)] ?? "").trim();
+    const modifierRoll = modifier ? await new Roll(this._resolveBonusFormula(modifier)).evaluate() : undefined;
+    const damage = roll.total + (modifierRoll?.total ?? 0);
+    const powerParts = modifierRoll
+      ? [...hitPowerParts, { label: "ODD.Easy.hitModifier", value: modifierRoll.total }]
+      : hitPowerParts;
     const rung = EASY_DAMAGE_LADDER.find((r) => damage >= r.min);
 
     const content = await foundry.applications.handlebars.renderTemplate(
@@ -170,7 +190,7 @@ export class OddEasyActorSheet extends OddActorSheetBase {
       {
         weapon: item.name,
         dice: (roll.dice[0]?.results ?? []).map(({ result, exploded }) => ({ result, exploded })),
-        powerParts: hitPowerParts,
+        powerParts,
         hitPower,
         damage,
         ladder: EASY_DAMAGE_LADDER.map((r, i, ladder) => ({
@@ -180,7 +200,7 @@ export class OddEasyActorSheet extends OddActorSheetBase {
         })),
       },
     );
-    await ChatMessage.create({ speaker: this._speaker(), content, rolls: [roll] });
+    await ChatMessage.create({ speaker: this._speaker(), content, rolls: modifierRoll ? [roll, modifierRoll] : [roll] });
   }
 
   private get easySystem(): EasyCharacterDataModel {

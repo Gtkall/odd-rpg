@@ -19,6 +19,7 @@ import {
   STRAIN_MAX_FORTITUDE_SLOTS, STRAIN_FATIGUE_PENALTIES,
 } from "../config/strain.js";
 import { CharacterDataModel } from "../data/actor/character.js";
+import { automation } from "../utils/automation.js";
 import { isItemType } from "../utils/item-type.js";
 import { updateByPath } from "../utils/update.js";
 import { OddActorSheetBase } from "./actor-base.js";
@@ -656,9 +657,12 @@ export class OddActorSheet extends OddActorSheetBase {
     if (bonus) await this._addBonusTermsToPool(this._resolveBonusFormula(bonus));
   }
 
-  /** Initiative is the only keep-highest roll; its total becomes the combatant's initiative. */
+  /**
+   * Initiative is the only keep-highest roll; its total becomes the combatant's
+   * initiative, unless automation is off and the table places the token itself.
+   */
   protected override async _onCommonRollTotal(resolution: RollResolution, total: number): Promise<void> {
-    if (resolution === "keepHighest") await this._setInitiativeInCombat(total);
+    if (resolution === "keepHighest" && automation().joinsCombatOnInitiative) await this._setInitiativeInCombat(total);
   }
 
   private async _setInitiativeInCombat(value: number): Promise<void> {

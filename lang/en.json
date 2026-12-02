@@ -171,7 +171,12 @@
       "pushHint": "Push Yourself: reroll this die and keep the best. Click to suffer 1 Fatigue; Shift-click to suffer 1 Exhaustion (long-term activities, the GM's call)",
       "pushedFatigue": "Pushed: rerolled a {die}, {from} → {to}. Suffered 1 Fatigue",
       "pushedExhaustion": "Pushed: rerolled a {die}, {from} → {to}. Suffered 1 Exhaustion",
-      "pushStrainFull": "No empty Strain Slot: pushing would leave you Incapacitated"
+      "pushStrainFull": "No empty Strain Slot: pushing would leave you Incapacitated",
+      "pushedFatigueManual": "Pushed: rerolled a {die}, {from} → {to}. Suffer 1 Fatigue",
+      "pushedExhaustionManual": "Pushed: rerolled a {die}, {from} → {to}. Suffer 1 Exhaustion",
+      "overCap": "{count} over the dice pool cap",
+      "overCapHint": "Over the dice pool cap: rolled and counted, the table decides whether to drop it",
+      "rollHandOfFate": "Roll Hand of Fate"
     },
     "Sheet": {
       "Tabs": {
@@ -239,6 +244,14 @@
       "Rulesets": {
         "odd": "ODD RPG",
         "easy": "ODDEasy"
+      },
+      "automation": {
+        "name": "Automation",
+        "hint": "How much the system does for the table. Full: Push Yourself fills a Strain Slot, Hand of Fate rolls itself, dice over the pool cap are dropped, Initiative adds the token to the combat, worn armor's Bulk fills Strain Slots, Hit Power adds Might, and Talent and Flaw XP are looked up. None: the sheet shows only what players enter, and chat cards flag those rules for the table to apply."
+      },
+      "Automation": {
+        "full": "Full",
+        "none": "None"
       }
     },
     "Easy": {
@@ -258,6 +271,9 @@
       "rollHitHint": "Click to roll a Hit: d20 + Power",
       "aim": "Aim",
       "aimHint": "+{die} if you Aim",
+      "hitModifier": "Modifier",
+      "hitModifierPlaceholder": "+Might",
+      "hitModifierHint": "Added to every Hit with this weapon: Might, the two-handed bonus, anything else",
       "power": "Power",
       "muscle": "Muscle-powered",
       "muscleHint": "Might's value (the number after the d) adds to Power",

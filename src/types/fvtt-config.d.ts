@@ -8,6 +8,7 @@
 
 import type { ODD } from "../module/config/index.js";
 import type { RulesetKey } from "../module/config/rulesets.js";
+import type { AutomationKey } from "../module/config/automation.js";
 import type { OddActor } from "../module/documents/actor.js";
 import type { OddItem } from "../module/documents/item.js";
 import type { OddCombat } from "../module/documents/combat.js";
@@ -59,6 +60,8 @@ declare module "fvtt-types/configuration" {
   interface SettingConfig {
     /** The ruleset whose document types the "Create" dialogs offer. */
     "odd-rpg.ruleset": RulesetKey;
+    /** How much the system automates; AUTOMATION_MODES is indexed with it. */
+    "odd-rpg.automation": AutomationKey;
     /** The challenge tracker's Turn, Timer and Goals, shared by every client. */
     "odd-rpg.challenge": ChallengeState;
   }

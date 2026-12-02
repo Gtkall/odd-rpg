@@ -1,13 +1,16 @@
 import { FLAW_SEVERITIES, FLAW_CATEGORIES } from "../../config/flaw.js";
+import { automation } from "../../utils/automation.js";
 import { OddItemDataBase, defineItemBaseSchema } from "../abstract/item-base.js";
 
-const { StringField } = foundry.data.fields;
+const { NumberField, StringField } = foundry.data.fields;
 
 function defineFlawSchema() {
   return {
     ...defineItemBaseSchema(),
     severity:    new StringField({ required: true, initial: "minor",  choices: Object.keys(FLAW_SEVERITIES) }),
     category:    new StringField({ required: true, initial: "mental", choices: Object.keys(FLAW_CATEGORIES) }),
+    /** The XP the player enters, used with automation off. */
+    xp:          new NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
   };
 }
 
@@ -25,10 +28,11 @@ export class FlawDataModel extends OddItemDataBase<FlawSchema, FlawDerivedData> 
     return defineFlawSchema();
   }
 
+  /** The XP comes from the Flaw's severity, or from the player with automation off. */
   override prepareDerivedData(): void {
     super.prepareDerivedData();
     const severity = FLAW_SEVERITIES[this.severity as keyof typeof FLAW_SEVERITIES];
-    this.xpValue = severity.xp;
+    this.xpValue = automation().derivesXp ? severity.xp : this.xp;
     this.symbol  = severity.symbol;
   }
 }

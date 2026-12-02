@@ -27,6 +27,12 @@ export const EASY_STRAIN_VALUES: Record<string, string> = Object.freeze({
 /** An ODDEasy Strain Slot filled by worn armor's Bulk. */
 export const EASY_BULK_SLOT = "B";
 
+/** ODDEasy strain slots with automation off: players mark Bulk themselves too. */
+export const EASY_MANUAL_STRAIN_VALUES: Record<string, string> = Object.freeze({
+  ...EASY_STRAIN_VALUES,
+  [EASY_BULK_SLOT]: "ODD.Strain.bulk",
+});
+
 /** What a Strain Slot holds after suffering 1 Fatigue or 1 Exhaustion. */
 export const EASY_FATIGUE_SLOT = "F";
 export const EASY_EXHAUSTION_SLOT = "E";

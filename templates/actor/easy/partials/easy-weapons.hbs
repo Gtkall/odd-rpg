@@ -24,6 +24,10 @@
           title="{{localize "ODD.Easy.rollHitHint"}}">{{name}}</span>
     {{#if traits}}<span class="easy-weapon-traits">{{traits}}</span>{{/if}}
     <span class="easy-armor-stat">{{localize "ODD.Easy.power"}} +{{hitPower}}</span>
+    {{#if ../hitModifiers}}
+    <input type="text" class="easy-hit-modifier" name="system.rollModifiers.{{modifierKey}}" value="{{modifier}}"
+           placeholder="{{localize "ODD.Easy.hitModifierPlaceholder"}}" title="{{localize "ODD.Easy.hitModifierHint"}}">
+    {{/if}}
     {{#if ../isEditMode}}
     <div class="item-controls">
       <button type="button" class="item-edit" title="Edit">✎</button>

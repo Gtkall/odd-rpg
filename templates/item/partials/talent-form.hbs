@@ -72,10 +72,14 @@
       </datalist>
     </div>
 
-    {{!-- XP Cost (read-only derived) --}}
+    {{!-- XP Cost: derived from type and rank, or entered by the player with automation off --}}
     <div class="talent-row">
       <div class="talent-row-label">{{localize "ODD.Talent.xpCost"}}</div>
+      {{#if derivesXp}}
       <span class="talent-xp-value">{{system.xpCost}} XP</span>
+      {{else}}
+      <input type="number" class="item-xp-input" name="system.xp" value="{{system.xp}}" min="0" step="1" />
+      {{/if}}
     </div>
 
     {{!-- Prerequisites --}}
