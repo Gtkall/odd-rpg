@@ -1,11 +1,12 @@
 /**
  * ODDEasy Character — the rules-lite character type.
  *
- * Schema mirrors the ODDEasy character sheet (p. 34):
+ * Schema mirrors the ODDEasy v3 character sheet:
  * - Base info (from OddCharacterDataBase): player name, XP, biography, saved rolls
  * - Attributes: Might, Finesse, Wits, Spirit
  * - Skills: Combat, Knowledge, Mental, Physical, Social (untrained = no die)
  * - Strain: 7 slots of Fatigue or Exhaustion; worn armor's Bulk fills the leftmost ones
+ *   (with automation off, players mark Bulk slots themselves)
  * Talents, Flaws, Injuries and armor are items.
  */
 
@@ -13,11 +14,12 @@ import { ATTRIBUTE_DICE_TYPES, DEFAULT_DIE, EASY_ATTRIBUTES } from "../../config
 import { EASY_SKILLS } from "../../config/skills.js";
 import { DICE_TYPES } from "../../config/dice.js";
 import {
-  EASY_BULK_SLOT, EASY_EXHAUSTION_SLOT, EASY_FATIGUE_SLOT, EASY_STRAIN_VALUES,
+  EASY_BULK_SLOT, EASY_EXHAUSTION_SLOT, EASY_FATIGUE_SLOT, EASY_MANUAL_STRAIN_VALUES,
   STRAIN_DEFAULT_SLOT_COUNT, STRAIN_FATIGUE_PENALTIES, type EasyStrainKind,
 } from "../../config/strain.js";
 import { EASY_COMMON_ROLLS, type CommonRollDef, type RollSource } from "../../config/rolls.js";
 import { EASY_ITEM_TYPES } from "../../config/item-types.js";
+import { automation } from "../../utils/automation.js";
 import { isItemType } from "../../utils/item-type.js";
 import { updateByPath } from "../../utils/update.js";
 import {
@@ -49,7 +51,7 @@ function defineEasyCharacterSchema() {
     ),
     strain: new SchemaField({
       slots: new ArrayField(
-        new StringField({ required: true, blank: true, initial: "", choices: Object.keys(EASY_STRAIN_VALUES) }),
+        new StringField({ required: true, blank: true, initial: "", choices: Object.keys(EASY_MANUAL_STRAIN_VALUES) }),
         { initial: Array(STRAIN_DEFAULT_SLOT_COUNT).fill("") as string[] },
       ),
     }),
@@ -72,29 +74,27 @@ export class EasyCharacterDataModel
     return defineEasyCharacterSchema();
   }
 
-  /**
-   * Strain Slots were once set to Bulk by hand; worn armor fills them now, so
-   * a stored "B" is cleared rather than counted twice.
-   */
-  static override migrateData(source: object): object {
-    const strain = (source as { strain?: { slots?: unknown } }).strain;
-    if (Array.isArray(strain?.slots)) {
-      strain.slots = (strain.slots as unknown[]).map((value) => (value === EASY_BULK_SLOT ? "" : value));
-    }
-    return super.migrateData(source);
-  }
-
   get commonRolls(): readonly CommonRollDef[] {
     return EASY_COMMON_ROLLS;
   }
 
-  /** How many Strain Slots worn armor fills with Bulk, at most every slot. */
+  /** How many Strain Slots worn armor fills with Bulk, at most every slot; none with automation off. */
   get bulkSlots(): number {
+    if (!automation().armorBulkFillsStrain) return 0;
     let bulk = 0;
     for (const item of this.parent.items) {
       if (isItemType(item, "easyArmor") && item.system.equipped) bulk += item.system.bulk;
     }
     return Math.min(bulk, this.strain.slots.length);
+  }
+
+  /**
+   * The stored Strain Slots. A "B" is marked by hand with automation off; when
+   * worn armor fills Bulk instead, a stored "B" counts as empty rather than twice.
+   */
+  get storedSlotValues(): string[] {
+    if (!automation().armorBulkFillsStrain) return [...this.strain.slots];
+    return this.strain.slots.map((value) => (value === EASY_BULK_SLOT ? "" : value));
   }
 
   /**
@@ -104,7 +104,7 @@ export class EasyCharacterDataModel
    */
   get strainSlotValues(): string[] {
     const bulk = this.bulkSlots;
-    const stored = this.strain.slots.slice(0, this.strain.slots.length - bulk);
+    const stored = this.storedSlotValues.slice(0, this.strain.slots.length - bulk);
     return [...Array<string>(bulk).fill(EASY_BULK_SLOT), ...stored];
   }
 
@@ -126,7 +126,7 @@ export class EasyCharacterDataModel
    * the character is Incapacitated instead, so nothing changes.
    */
   async sufferStrain(kind: EasyStrainKind): Promise<boolean> {
-    const slots = [...this.strain.slots];
+    const slots = this.storedSlotValues;
     const visible = slots.slice(0, slots.length - this.bulkSlots);
     const empty = visible.findIndex((value) => !value);
     if (empty === -1) return false;

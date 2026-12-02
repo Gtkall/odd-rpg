@@ -8,7 +8,7 @@
     {{#if formula}}
     <div class="roll-formula">{{formula}}</div>
     {{/if}}
-    <label class="bonus-toggle" title="Add bonus formula">
+    <label class="bonus-toggle" title="{{localize "ODD.RollEntry.addBonus"}}">
       <input type="checkbox" data-roll-key="{{key}}" {{#if modifier}}checked{{/if}}>
       <span class="bonus-indicator">+</span>
     </label>
@@ -17,10 +17,10 @@
     </div>
   </div>
   <div class="roll-actions">
-    <button type="button" class="roll-action-roll" data-common-roll="{{key}}">Roll</button>
-    <button type="button" class="roll-action-pool" data-common-roll="{{key}}">Add to pool</button>
+    <button type="button" class="roll-action-roll" data-common-roll="{{key}}">{{localize "ODD.RollEntry.roll"}}</button>
+    <button type="button" class="roll-action-pool" data-common-roll="{{key}}">{{localize "ODD.RollEntry.addToPool"}}</button>
     {{#if deletable}}
-    <button type="button" class="roll-action-delete" data-delete-roll="{{key}}" title="Delete">✕</button>
+    <button type="button" class="roll-action-delete" data-delete-roll="{{key}}" title="{{localize "ODD.RollEntry.delete"}}">✕</button>
     {{/if}}
   </div>
 </div>

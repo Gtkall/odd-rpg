@@ -1,3 +1,4 @@
+import { AUTOMATION_MODES, DEFAULT_AUTOMATION } from "./config/automation.js";
 import { DEFAULT_RULESET, RULESETS } from "./config/rulesets.js";
 import { DEFAULT_CHALLENGE_STATE, OddChallengeTracker } from "./tracker/challenge-tracker.js";
 
@@ -10,6 +11,17 @@ export function registerSettings(): void {
     type: String,
     choices: Object.fromEntries(Object.entries(RULESETS).map(([key, def]) => [key, def.label])),
     default: DEFAULT_RULESET,
+  });
+
+  game.settings.register("odd-rpg", "automation", {
+    name: "ODD.Settings.automation.name",
+    hint: "ODD.Settings.automation.hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: Object.fromEntries(Object.entries(AUTOMATION_MODES).map(([key, def]) => [key, def.label])),
+    default: DEFAULT_AUTOMATION,
+    requiresReload: true,
   });
 
   game.settings.register("odd-rpg", "challenge", {

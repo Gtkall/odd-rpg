@@ -54,7 +54,7 @@ HandlebarsApplicationMixin(ActorSheetV2)
 └─ OddActorSheetBase (abstract)   dice tray, rolling, history, saved rolls, common rolls,
    │                              scroll preservation, avatar picker
    ├─ OddActorSheet               ODD tabs, wounds, armor, weapons, initiative
-   └─ OddEasyActorSheet           one page, following the PDF's character sheet (p. 34)
+   └─ OddEasyActorSheet           one page, following the ODDEasy v3 character sheet
 
 INTERFACES
 DicePoolSource  { toPoolEntry(): { label: string; die: string } | null }
@@ -168,7 +168,7 @@ Decides the root of the class hierarchy: our own `OddDataModel` / `OddActorSheet
 - Single page following the PDF's character sheet: header and XP; attributes; skills; talents and flaws with dice; strain slots (F/E/B) with the penalty; injuries; Awareness and Shock rolls; notes.
 - Reuse the partials (attribute table, roll entry, strain) through the base sheet; add Easy-specific templates only where the layout differs.
 - Clicking a talent or flaw adds its die through `DicePoolSource`. An applicable Wound adds its d10 penalty.
-- **Verify:** every roll on p. 34 works (Awareness, Shock, and an attribute + skill + talent pool); the strain penalty follows slots 3–7; a full strain track shows Incapacitated; injury penalties apply.
+- **Verify:** every roll on the v3 character sheet works (Awareness, Dodge, Shock, Melee and Ranged Attack, and an attribute + skill + talent pool); the strain penalty follows slots 3–7; a full strain track shows Incapacitated; injury penalties apply.
 
 #### Phase 3 notes
 - A full strain track is **not** Incapacitated: per the rules, a character is Incapacitated when they must fill a slot and none is empty. The sheet warns when the track is full instead (the phase's verify wording above was imprecise).

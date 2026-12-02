@@ -1,7 +1,8 @@
 import { TALENT_TYPES, TALENT_RANKS, TALENT_CATEGORIES, TALENT_XP_COSTS } from "../../config/talent.js";
+import { automation } from "../../utils/automation.js";
 import { OddItemDataBase, defineItemBaseSchema } from "../abstract/item-base.js";
 
-const { ArrayField, HTMLField, SchemaField, StringField } = foundry.data.fields;
+const { ArrayField, HTMLField, NumberField, SchemaField, StringField } = foundry.data.fields;
 
 function defineTalentSchema() {
   return {
@@ -12,6 +13,8 @@ function defineTalentSchema() {
     treeName:      new StringField({ required: true, blank: true, initial: "" }),
     parentId:      new StringField({ required: true, blank: true, initial: "" }),
     prerequisites: new StringField({ required: true, blank: true, initial: "" }),
+    /** The XP cost the player enters, used with automation off. */
+    xp:            new NumberField({ required: true, nullable: false, integer: true, min: 0, initial: 0 }),
     effects:       new ArrayField(
       new SchemaField({
         title: new StringField({ required: true, blank: true, initial: "" }),
@@ -31,8 +34,13 @@ type TalentDerivedData = {
 
 /** Talent — a node in a character's talent tree. */
 export class TalentDataModel extends OddItemDataBase<TalentSchema, TalentDerivedData> {
+  /** The XP cost comes from the Talent's type and rank, or from the player with automation off. */
   override prepareDerivedData(): void {
     super.prepareDerivedData();
+    if (!automation().derivesXp) {
+      this.xpCost = this.xp;
+      return;
+    }
     const key = this.talentType === "main" ? `main:${this.rank}` : this.talentType;
     this.xpCost = (TALENT_XP_COSTS[key] as number | undefined) ?? 0;
   }

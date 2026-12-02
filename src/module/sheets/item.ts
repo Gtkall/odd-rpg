@@ -5,6 +5,7 @@ import { ATTRIBUTE_DICE_TYPES } from "../config/attributes.js";
 import { INJURY_SEVERITIES } from "../config/wounds.js";
 import { TALENT_TYPES, TALENT_RANKS, TALENT_CATEGORIES } from "../config/talent.js";
 import { FLAW_SEVERITIES, FLAW_CATEGORIES } from "../config/flaw.js";
+import { automation } from "../utils/automation.js";
 import { isItemType } from "../utils/item-type.js";
 import { updateByPath } from "../utils/update.js";
 
@@ -104,6 +105,7 @@ export class OddItemSheet extends OddItemSheetBase {
       system: item.system,
       isEditMode,
       enrichedDescription,
+      derivesXp: automation().derivesXp,
       ...weaponContext,
       ...armorContext,
       ...talentContext,

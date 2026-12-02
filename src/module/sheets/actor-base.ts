@@ -10,8 +10,11 @@
 import type { CommonRollDef, RollResolution, RollSource } from "../config/rolls.js";
 import type { PoolEntry, RollingActor } from "../data/abstract/character-base.js";
 import { isDicePoolSource } from "../data/abstract/dice-pool-source.js";
-import { markHitches, renderDicePoolCard, type BreakdownEntry, type DicePoolCard } from "../chat/dice-pool-card.js";
-import { dieFaces, droppedPoolIndices, nextDieStep } from "../utils/dice-pool.js";
+import {
+  isHandOfFateDue, markHitches, renderDicePoolCard, rollHandOfFate, type BreakdownEntry, type DicePoolCard,
+} from "../chat/dice-pool-card.js";
+import { droppedPoolIndices } from "../utils/dice-pool.js";
+import { automation } from "../utils/automation.js";
 import { updateByPath } from "../utils/update.js";
 
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -353,11 +356,14 @@ export abstract class OddActorSheetBase extends HandlebarsActorSheet {
     const tray = this.element.querySelector(".dice-pool-tray");
     if (!tray) return;
 
-    const dropped = droppedPoolIndices(this._dicePool.map((e) => e.die));
+    const overCap = droppedPoolIndices(this._dicePool.map((e) => e.die));
+    const { capsDicePool } = automation();
     tray.innerHTML = await foundry.applications.handlebars.renderTemplate(
       "systems/odd-rpg/templates/actor/dice-pool-tray.hbs",
       {
-        dicePool: this._dicePool.map((e, i) => ({ ...e, dropped: dropped.has(i) })),
+        dicePool: this._dicePool.map((e, i) => ({
+          ...e, dropped: capsDicePool && overCap.has(i), overCap: !capsDicePool && overCap.has(i),
+        })),
         dicePoolFlat: this._dicePoolFlat,
         bonusDice: ["d4", "d6", "d8", "d10", "d12"],
         penaltyDice: ["-d4", "-d6", "-d8", "-d10", "-d12"],
@@ -521,7 +527,7 @@ export abstract class OddActorSheetBase extends HandlebarsActorSheet {
   ): Promise<number | undefined> {
     if (entries.length === 0) return undefined;
 
-    const dropped = this._droppedDice(entries, resolution);
+    const { overCap, dropped } = this._capDice(entries, resolution);
     const diceParts = entries.filter((_, i) => !dropped.has(i)).map((e) => e.die);
     const roll = new Roll(diceParts.join("+"));
     await roll.evaluate();
@@ -552,7 +558,7 @@ export abstract class OddActorSheetBase extends HandlebarsActorSheet {
         const resolved = this._resolveBonusFormula(bonus);
         const bonusRoll = await new Roll(resolved).evaluate();
         finalTotal = roll.total! + bonusRoll.total;
-        breakdown = this._buildSumBreakdown(entries, roll, dropped);
+        breakdown = this._buildSumBreakdown(entries, roll, dropped, overCap);
         // Bonus dice from the bonus roll
         for (const term of bonusRoll.dice) {
           const dieLabel = `d${term.faces}`;
@@ -561,64 +567,63 @@ export abstract class OddActorSheetBase extends HandlebarsActorSheet {
         }
       } else {
         finalTotal = roll.total ?? 0;
-        breakdown = this._buildSumBreakdown(entries, roll, dropped);
+        breakdown = this._buildSumBreakdown(entries, roll, dropped, overCap);
       }
     }
 
-    const fateRolls = await this._rollHandOfFate(breakdown, resolution);
-    finalTotal += fateRolls.reduce((sum, r) => sum + (r.total ?? 0), 0);
+    const fate = await this._handOfFate(breakdown, resolution);
+    finalTotal += fate.rolls.reduce((sum, r) => sum + (r.total ?? 0), 0);
 
     const card: DicePoolCard = {
       total: finalTotal, breakdown, isKeepHighest: resolution === "keepHighest", ...markHitches(breakdown, resolution),
+      overCap: overCap.size - dropped.size,
+      handOfFate: fate.onCard,
     };
 
     await ChatMessage.create({
       speaker: this._speaker(),
       content: await renderDicePoolCard(card),
-      rolls: [roll, ...fateRolls],
+      rolls: [roll, ...fate.rolls],
       flags: { "odd-rpg": { dicePool: card } },
     });
 
     return finalTotal;
   }
 
-  /** Pool dice over the cap. Initiative keeps its highest die, so only a Standard Test is capped. */
-  private _droppedDice(entries: PoolEntry[], resolution: RollResolution): Set<number> {
-    return resolution === "sum" ? droppedPoolIndices(entries.map((e) => e.die)) : new Set<number>();
+  /**
+   * Hand of Fate, when the Test earns it: rolled now, or left to a button on
+   * the card with automation off.
+   */
+  private async _handOfFate(
+    breakdown: BreakdownEntry[],
+    resolution: RollResolution,
+  ): Promise<{ rolls: Roll[]; onCard: boolean }> {
+    if (!isHandOfFateDue(breakdown, resolution)) return { rolls: [], onCard: false };
+    if (!automation().rollsHandOfFate) return { rolls: [], onCard: true };
+    return { rolls: await rollHandOfFate(breakdown), onCard: false };
   }
 
   /**
-   * Hand of Fate: when every rolled Bonus die shows its maximum, roll an extra
-   * die one step above the largest, and keep going while each extra die rolls
-   * its maximum too (d12s at the top). This can go past the dice pool cap.
-   * Adds the extra dice to the breakdown and returns their rolls.
+   * Pool dice over the cap, and those dropped: all of them, or none with
+   * automation off. Initiative keeps its highest die, so only a Standard Test is capped.
    */
-  private async _rollHandOfFate(breakdown: BreakdownEntry[], resolution: RollResolution): Promise<Roll[]> {
-    const bonusDice = breakdown.filter((d) => !d.discarded && !d.die.startsWith("-"));
-    if (resolution !== "sum" || !bonusDice.length) return [];
-    if (!bonusDice.every((d) => d.result === dieFaces(d.die))) return [];
-
-    let die = `d${Math.max(...bonusDice.map((d) => dieFaces(d.die)))}`;
-    const rolls: Roll[] = [];
-    let maxed = true;
-    while (maxed) {
-      die = nextDieStep(die);
-      const fateRoll = await new Roll(die).evaluate();
-      rolls.push(fateRoll);
-      breakdown.push({ label: game.i18n.localize("ODD.Roll.handOfFate"), die, result: fateRoll.total, fate: true });
-      maxed = fateRoll.total === dieFaces(die);
-    }
-    return rolls;
+  private _capDice(entries: PoolEntry[], resolution: RollResolution): { overCap: Set<number>; dropped: Set<number> } {
+    const overCap = resolution === "sum" ? droppedPoolIndices(entries.map((e) => e.die)) : new Set<number>();
+    return { overCap, dropped: automation().capsDicePool ? overCap : new Set<number>() };
   }
 
   private _buildSumBreakdown(
     entries: PoolEntry[],
     roll: Roll,
     dropped: Set<number>,
+    overCap: Set<number>,
   ): BreakdownEntry[] {
     let rolled = 0;
     return entries.map(({ label, die }, i) => dropped.has(i)
       ? { label, die, result: "—", discarded: true, penalty: die.startsWith("-") }
-      : { label, die, result: roll.dice[rolled++]?.total ?? "?", penalty: die.startsWith("-") });
+      : {
+          label, die, result: roll.dice[rolled++]?.total ?? "?", penalty: die.startsWith("-"),
+          ...(overCap.has(i) && { overCap: true }),
+        });
   }
 }

@@ -2,7 +2,7 @@
   <div class="dice-pool-chips">
     {{#if dicePool.length}}
       {{#each dicePool}}
-        <span class="pool-chip{{#if dropped}} dropped{{/if}}" data-id="{{id}}" title="{{#if dropped}}Over the dice pool cap: not rolled. {{/if}}Click to remove">
+        <span class="pool-chip{{#if dropped}} dropped{{/if}}{{#if overCap}} over-cap{{/if}}" data-id="{{id}}" title="{{#if dropped}}Over the dice pool cap: not rolled. {{/if}}{{#if overCap}}{{localize "ODD.Roll.overCapHint"}}. {{/if}}Click to remove">
           <span class="chip-label">{{label}}</span>
           <span class="chip-die">{{die}}</span>
         </span>

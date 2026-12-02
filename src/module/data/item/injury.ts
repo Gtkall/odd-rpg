@@ -1,4 +1,5 @@
 import { INJURY_MAX_WOUNDS, INJURY_SEVERITIES, INJURY_WOUNDED_PENALTY } from "../../config/wounds.js";
+import { automation } from "../../utils/automation.js";
 import { isItemType } from "../../utils/item-type.js";
 import type { PoolEntry } from "../abstract/character-base.js";
 import type { DicePoolSource } from "../abstract/dice-pool-source.js";
@@ -29,13 +30,16 @@ export class InjuryDataModel extends OddItemDataBase<InjurySchema> implements Di
     return this.severity === "wounded" ? { label: this.parent.name, die: `-${INJURY_WOUNDED_PENALTY}` } : null;
   }
 
-  /** A Wound beyond the maximum a character can carry becomes Crippling instead. */
+  /**
+   * A Wound beyond the maximum a character can carry becomes Crippling instead,
+   * unless automation is off and the table makes that call.
+   */
   protected override async _preCreate(
     ...args: Parameters<OddItemDataBase<InjurySchema>["_preCreate"]>
   ): Promise<boolean | void> {
     if ((await super._preCreate(...args)) === false) return false;
     const actor = this.parent.actor;
-    if (this.severity !== "wounded" || !actor) return;
+    if (!automation().cripplesExcessWounds || this.severity !== "wounded" || !actor) return;
     const wounds = actor.items.filter((i) => isItemType(i, "injury") && i.system.severity === "wounded");
     if (wounds.length < INJURY_MAX_WOUNDS) return;
     this.parent.updateSource({ system: { severity: "crippled" } });

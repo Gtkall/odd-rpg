@@ -512,6 +512,11 @@ body.theme-light .odd-rpg,
     text-decoration: line-through;
 }
 
+/* Over the dice pool cap with automation off: rolled anyway, the table decides */
+.odd-rpg .pool-chip.over-cap {
+    border-style: dashed;
+}
+
 .odd-rpg .pool-flat {
     display: inline-flex;
     align-items: center;
@@ -818,6 +823,25 @@ body.theme-light .odd-rpg,
     font-size: 0.9rem;
     color: var(--odd-chat-muted);
     margin-top: 0.2rem;
+}
+
+/* Over the dice pool cap with automation off: rolled and counted, flagged for the table */
+.odd-roll-result .roll-die-entry.over-cap .die-chip {
+    border-style: dashed;
+}
+
+.odd-roll-result .roll-over-cap {
+    font-size: 0.9rem;
+    color: var(--odd-chat-muted);
+    margin-top: 0.2rem;
+}
+
+/* Hand of Fate due with automation off: the owner rolls it from the card */
+.odd-roll-result .roll-hand-of-fate {
+    margin-top: 0.3rem;
+    background: var(--odd-chat-superb-fill);
+    color: var(--odd-chat-on-superb);
+    font-weight: 700;
 }
 
 /* ── ODDEasy Hit: the Damage Ladder, with the rung the Damage reaches highlighted ── */
@@ -3168,6 +3192,11 @@ body.theme-light .odd-rpg,
     font-weight: 600;
 }
 
+/* Talent or Flaw XP entered by the player, with automation off */
+.item-xp-input {
+    width: 5rem;
+}
+
 /* ============================================================================
    ODD Initiative Tracker
    ============================================================================ */
@@ -3848,9 +3877,36 @@ body.theme-light .odd-rpg,
     font-style: italic;
 }
 
+/* The Melee and Ranged Attack rolls above the weapon list */
+.odd-rpg .easy-attack-rolls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 0.35rem;
+}
+
+.odd-rpg .easy-attack-roll {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.odd-rpg .easy-aim-hint {
+    font-size: 0.82rem;
+    color: var(--odd-color-faint);
+    font-style: italic;
+}
+
 .odd-rpg .easy-armor-stat {
     font-size: 0.94rem;
     color: var(--odd-color-muted);
+}
+
+/* With automation off, what the player adds to a Hit: Might, the two-handed bonus */
+.odd-rpg .easy-hit-modifier {
+    width: 5rem;
+    flex: none;
 }
 
 /* A Strain Slot filled by worn armor's Bulk: fixed, same size as a slot select */
